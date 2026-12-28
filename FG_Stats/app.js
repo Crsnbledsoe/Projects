@@ -20,8 +20,7 @@ db.pragma('foreign_keys = ON');
 require('./db/2xko-schema');
 require('./db/t8-schema');
 
-
-
+console.log('webhook_loaded:', Boolean(process.env.DISCORD_WEBHOOK_URL));
 
 
 //create table if it doesn't exist
