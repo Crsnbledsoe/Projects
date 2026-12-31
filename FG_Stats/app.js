@@ -190,20 +190,21 @@ app.post('/api/t8/fetch', async (req, res) => {
          if (result.changes === 1 ) {
             newVers.push(game_version)
          }
-         console.log(result);
-         console.log(game_version)
-         console.log(p1_chara_id, p1_rank, p2_chara_id, p2_rank)
+         //console.log(result);
+         //console.log(game_version)
+         //console.log(p1_chara_id, p1_rank, p2_chara_id, p2_rank)
          stmt.run(p1_polaris_id, p1_user_id, p1_name);
          stmt.run(p2_polaris_id, p2_user_id, p2_name);
          matches.run( battle_at, battle_type, game_version, p1_polaris_id, p1_user_id, p1_chara_id, p1_rank, p1_rating_before, p1_rating_change, p1_rounds, p2_polaris_id, p2_user_id, p2_chara_id, p2_rank, p2_rating_before, p2_rating_change, p2_rounds, stage_id, winner)
       }
+      if (game_version.length >0){
       try {
    await notify.versionNotifications(newVers);
       res.send(t8matches)
       }
       catch(err) {
          console.error(`error sending discord notification`, err)
-      }
+      }};
       
    } catch(err) {
 console.error(`error retrieving matches`, err)
