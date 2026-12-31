@@ -176,20 +176,28 @@ app.post('/api/t8/fetch', async (req, res) => {
       console.log('gmrr')
       const beforeParam = Math.floor(Date.now()/1000)
       const response = await fetch(`https://wank.wavu.wiki/api/replays/?before=${beforeParam}&_format=json`)
-            console.log('gmrr')
+      console.log('gmrr')
       const t8matches = await response.json();
       const stmt = db.prepare('INSERT INTO t8players (polaris_id, user_id, username) VALUES (?, ?, ?) ON CONFLICT(polaris_id) DO UPDATE SET username = excluded.username');
       const versionCheck = db.prepare(`INSERT INTO t8Versions(game_version) VALUES (?) ON CONFLICT(game_version) DO NOTHING`)
       const matches = db.prepare('INSERT INTO t8matches (battle_at, battle_type, game_version, p1_polaris_id, p1_user_id, p1_chara_id, p1_rank, p1_rating_before, p1_rating_change, p1_rounds, p2_polaris_id, p2_user_id, p2_chara_id, p2_rank, p2_rating_before, p2_rating_change, p2_rounds, stage_id, winner) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,? ) ON CONFLICT(battle_at,p1_polaris_id,p2_polaris_id) DO NOTHING')
-                     const newVers = [];
+      const charaIdCheck = db.prepare(`INSERT INTO T8Characters(p1_chara_id,p2_chara_id) VALUES (?, ?) ON CONFLICT(p1_chara_id, p2_chara_id) DO NOTHING`);
+      const newChars = []
+      const newVers = [];
       for (const match of t8matches) {
          currentMatch = match
          //if (match.p1_rating_before == null) console.log(match)
          const { p1_polaris_id, p1_user_id, p1_name, p2_polaris_id, p2_user_id, p2_name, battle_at, battle_type, game_version, p1_chara_id, p1_rank, p1_rating_before, p1_rating_change, p1_rounds, p2_chara_id, p2_rank, p2_rating_before, p2_rating_change, p2_rounds, stage_id, winner} = match 
-         const result = versionCheck.run(game_version);
-         if (result.changes === 1 ) {
+         const versionResult = versionCheck.run(game_version);
+         if (versionResult.changes === 1 ) {
             newVers.push(game_version)
          }
+         const charaResult = charaIdCheck.run(char_id);
+         if (charaResult.changes === 1){
+            newChars.push()
+         };
+
+
          //console.log(result);
          //console.log(game_version)
          //console.log(p1_chara_id, p1_rank, p2_chara_id, p2_rank)
@@ -197,15 +205,17 @@ app.post('/api/t8/fetch', async (req, res) => {
          stmt.run(p2_polaris_id, p2_user_id, p2_name);
          matches.run( battle_at, battle_type, game_version, p1_polaris_id, p1_user_id, p1_chara_id, p1_rank, p1_rating_before, p1_rating_change, p1_rounds, p2_polaris_id, p2_user_id, p2_chara_id, p2_rank, p2_rating_before, p2_rating_change, p2_rounds, stage_id, winner)
       }
-      if (game_version.length >0){
+      if (newVers.length >0){
       try {
    await notify.versionNotifications(newVers);
-      res.send(t8matches)
       }
       catch(err) {
          console.error(`error sending discord notification`, err)
       }};
-      
+      if (newChars.length > 0{
+         try{ //create a function to send discord notification for new characters}
+      })
+            res.send(t8matches)c
    } catch(err) {
 console.error(`error retrieving matches`, err)
 console.error(`error on match`, currentMatch)
