@@ -41,9 +41,10 @@ async function charaNotifications(newChars) {
             })
         })
         if(!response.ok)(
-            console.error(`Discord recieved request and request rejected:`, response.status,awaid resonse.text())
-        ) else {console.log(`Discord notification(s) sent successfully.`)}
-    } 
+            console.error(`Discord recieved request and request rejected:`, response.status, await response.text())
+        ) 
+        else {console.log(`Discord notification(s) sent successfully.`)};
+    }
         catch(err) {
             console.error(`error reaching Discord's servers`, err)
             throw(err)
