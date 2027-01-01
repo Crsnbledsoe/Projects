@@ -212,17 +212,22 @@ app.post('/api/t8/fetch', async (req, res) => {
       catch(err) {
          console.error(`error sending discord notification`, err)
       }};
-      if (newChars.length > 0{
+      if (newChars.length > 0){
          try{ //create a function to send discord notification for new characters}
-      })
-            res.send(t8matches)c
-   } catch(err) {
+   await notify.charaNotifications(newChars)
+         }
+         catch(err) {
+            console.error(`error sending discord cnaracter notifications`, err)
+         }
+            res.send(t8matches)
+   } }catch (err) {
 console.error(`error retrieving matches`, err)
 console.error(`error on match`, currentMatch)
 console.log(`error retrieving matches.`)
 res.status(500).json({error: err.message});
    }
-});
+}
+);
 //nodemon save change test
 
 //run once to insert character ids, names, and patch added
